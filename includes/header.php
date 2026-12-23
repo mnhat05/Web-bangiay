@@ -1,4 +1,7 @@
-<?php $loggedInUser = current_user(); ?>
+<?php
+$loggedInUser = current_user();
+$styleVersion = substr(hash_file('sha256', __DIR__ . '/../assets/css/style.css'), 0, 16);
+?>
 <!doctype html>
 <html lang="vi">
 <head>
@@ -6,10 +9,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Sneaker Hub - cửa hàng giày trực tuyến, phong cách và tiện lợi.">
   <title><?= e($pageTitle ?? 'Sneaker Hub | Website bán giày') ?></title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=<?= e(substr(hash_file('sha256', __DIR__ . '/../favicon.ico'), 0, 12)) ?>" sizes="16x16 32x32 48x48 64x64 128x128">
   <link href="assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
-  <link href="assets/css/style.css?v=rating-stars-1" rel="stylesheet">
+  <link href="assets/css/style.css?v=<?= e($styleVersion) ?>" rel="stylesheet">
 </head>
-<body class="storefront">
+<body class="storefront" id="top">
 <div class="shop-topbar"><div class="container d-flex justify-content-between align-items-center gap-2"><span>SNEAKER HUB · Phong cách cho mọi bước chân</span><a class="topbar-extra" href="<?= e(url('contact')) ?>">Hỗ trợ khách hàng ↗</a></div></div>
 <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top border-bottom shop-nav">
  <div class="container">

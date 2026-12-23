@@ -14,6 +14,11 @@ function url(string $page, array $params = []): string
     return 'index.php?' . http_build_query(['page' => $page] + $params);
 }
 
+function buy_now_url(array $selection): string
+{
+    return url('checkout', ['mode' => 'buy-now', 'selection' => $selection['token']]);
+}
+
 function money(int|float|string $amount): string
 {
     return number_format((float) $amount, 0, ',', '.') . '₫';
@@ -41,10 +46,14 @@ function csrf_field(): string
     return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
 }
 
-function verify_csrf(): void
+function verify_csrf(?string $retryUrl = null): void
 {
     $sent = $_POST['csrf_token'] ?? '';
     if (!is_string($sent) || !hash_equals(csrf_token(), $sent)) {
+        if ($retryUrl !== null) {
+            set_flash('warning', 'Phiên đăng nhập đã hết hạn. Vui lòng nhập lại thông tin.');
+            redirect($retryUrl);
+        }
         http_response_code(419);
         exit('Yêu cầu không hợp lệ hoặc đã hết phiên. Vui lòng tải lại trang.');
     }
@@ -94,7 +103,8 @@ function require_management_role(string $role): array
     $_SESSION['user'] = $fresh;
     if ($fresh['role'] !== $role) {
         http_response_code(403);
-        exit('Bạn không có quyền truy cập khu vực này. <a href="../index.php">Về cửa hàng</a>');
+        $loginUrl = '../index.php?page=login&portal=' . $role;
+        exit('Bạn không có quyền truy cập khu vực này. <a href="' . e($loginUrl) . '">Đăng nhập bằng tài khoản khác</a> · <a href="../index.php">Về cửa hàng</a>');
     }
     return $fresh;
 }
